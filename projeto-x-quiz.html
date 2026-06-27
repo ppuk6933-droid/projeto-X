@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projeto X — Descubra seu caminho</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #080808;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --surface3: #222222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --purple: #534AB7;
+    --purple-light: #7F77DD;
+    --purple-glow: rgba(83,74,183,0.18);
+    --white: #F0EFF8;
+    --muted: #888780;
+    --green: #2ECC71;
+    --green-bg: rgba(46,204,113,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(83,74,183,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: 100px;
+    padding: 6px 14px;
+    margin-bottom: 20px;
+  }
+
+  .logo-x {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--purple-light);
+  }
+
+  .logo-sep { color: var(--border2); font-size: 12px; }
+
+  .logo-name {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 28px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .progress-pct {
+    font-size: 11px;
+    color: var(--purple-light);
+    font-weight: 500;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 2px;
+    background: var(--purple);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+  }
+
+  .q-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--purple-light);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .q-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 28px;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt {
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--white);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+  }
+
+  .opt:hover {
+    border-color: var(--purple);
+    background: var(--purple-glow);
+    transform: translateY(-1px);
+  }
+
+  .opt:active { transform: translateY(0); }
+
+  .opt-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .opt:hover .opt-ico { background: var(--purple); }
+
+  /* INTRO */
+  .intro-hero {
+    text-align: center;
+    padding: 8px 0 16px;
+  }
+
+  .intro-x {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 80px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+    position: relative;
+    display: inline-block;
+  }
+
+  .intro-x::after {
+    content: '';
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 3px;
+    background: var(--purple);
+    border-radius: 2px;
+  }
+
+  .intro-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 12px;
+    margin-top: 16px;
+  }
+
+  .intro-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .stat-item {
+    flex: 1;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px;
+    background: var(--purple);
+    color: var(--white);
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--muted);
+    border: 0.5px solid var(--border2);
+    border-radius: 14px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.2s, color 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-secondary:hover { background: var(--surface2); color: var(--white); }
+
+  .divider {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 12px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* BACK */
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 20px;
+    padding: 0;
+    transition: color 0.2s;
+  }
+
+  .back-btn:hover { color: var(--white); }
+
+  /* RESULT */
+  .result-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-purple { background: var(--purple-glow); color: var(--purple-light); }
+
+  .result-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+
+  .tension-box {
+    background: rgba(83,74,183,0.08);
+    border: 0.5px solid rgba(83,74,183,0.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--purple-light);
+    line-height: 1.7;
+  }
+
+  .result-card {
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .result-card-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .result-card-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.5;
+  }
+
+  .result-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 24px;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer a { color: var(--purple-light); text-decoration: none; }
+
+  /* LOADING */
+  .loading-screen {
+    text-align: center;
+    padding: 40px 0;
+  }
+
+  .loader {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--surface3);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .loading-sub {
+    font-size: 12px;
+    color: var(--surface3);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 400px) {
+    .card { padding: 24px 20px; }
+    .intro-x { font-size: 64px; }
+    .intro-title { font-size: 22px; }
+    .q-title { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-badge">
+      <span class="logo-x">X</span>
+      <span class="logo-sep">|</span>
+      <span class="logo-name">Projeto X · Luis Lima</span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="s-intro">
+    <div class="card">
+      <div class="intro-hero">
+        <div class="intro-x">X</div>
+        <div class="intro-title">Você está pronto para mudar de vida online?</div>
+        <div class="intro-sub">Responda 4 perguntas rápidas e descubro qual caminho faz mais sentido pro seu momento agora. Leva menos de 60 segundos.</div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-num">+2.4k</span>
+            <span class="stat-label">testaram</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">60s</span>
+            <span class="stat-label">rápido</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">100%</span>
+            <span class="stat-label">gratuito</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="goTo('s-q1')">
+          Começar o teste →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="screen" id="s-q1">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Pergunta 1 de 4</span>
+        <span class="progress-pct">25%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:25%"></div></div>
+    </div>
+    <div class="card">
+      <div class="q-eyebrow">Situação atual</div>
+      <div class="q-title">Qual é a sua situação financeira agora?</div>
+      <div class="options">
+        <button class="opt" onclick="answer(1,'A')">
+          <div class="opt-ico">📉</div>
+          <span>Preciso de uma renda extra urgente</span>
+        </button>
+        <button class="opt" onclick="answer(1,'B')">
+          <div class="opt-ico">⚡</div>
+          <span>Tenho renda, mas quero melhorar</span>
+        </button>
+        <button class="opt" onclick="answer(1,'C')">
+          <div class="opt-ico">🎯</div>
+          <span>Estou bem, quero usar melhor meu tempo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="screen" id="s-q2">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Pergunta 2 de 4</span>
+        <span class="progress-pct">50%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:50%"></div></div>
+    </div>
+    <div class="card">
+      <button class="back-btn" onclick="goTo('s-q1')">← voltar</button>
+      <div class="q-eyebrow">Experiência</div>
+      <div class="q-title">Você já tentou ganhar dinheiro online antes?</div>
+      <div class="options">
+        <button class="opt" onclick="answer(2,'A')">
+          <div class="opt-ico">🚫</div>
+          <span>Nunca tentei, não sei por onde começar</span>
+        </button>
+        <button class="opt" onclick="answer(2,'B')">
+          <div class="opt-ico">⚠️</div>
+          <span>Já tentei mas não consegui resultado</span>
+        </button>
+        <button class="opt" onclick="answer(2,'C')">
+          <div class="opt-ico">📈</div>
+          <span>Já tive resultado mas quero escalar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="screen" id="s-q3">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Pergunta 3 de 4</span>
+        <span class="progress-pct">75%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:75%"></div></div>
+    </div>
+    <div class="card">
+      <button class="back-btn" onclick="goTo('s-q2')">← voltar</button>
+      <div class="q-eyebrow">Disponibilidade</div>
+      <div class="q-title">Quanto tempo você tem por dia pra isso?</div>
+      <div class="options">
+        <button class="opt" onclick="answer(3,'A')">
+          <div class="opt-ico">⏱️</div>
+          <span>Menos de 1 hora</span>
+        </button>
+        <button class="opt" onclick="answer(3,'B')">
+          <div class="opt-ico">🕐</div>
+          <span>Entre 1 e 3 horas</span>
+        </button>
+        <button class="opt" onclick="answer(3,'C')">
+          <div class="opt-ico">🕗</div>
+          <span>Mais de 3 horas</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="screen" id="s-q4">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Pergunta 4 de 4</span>
+        <span class="progress-pct">90%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
+    </div>
+    <div class="card">
+      <button class="back-btn" onclick="goTo('s-q3')">← voltar</button>
+      <div class="q-eyebrow">Obstáculo</div>
+      <div class="q-title">O que mais te trava de começar agora?</div>
+      <div class="options">
+        <button class="opt" onclick="answer(4,'A')">
+          <div class="opt-ico">💸</div>
+          <span>Não tenho dinheiro para investir</span>
+        </button>
+        <button class="opt" onclick="answer(4,'B')">
+          <div class="opt-ico">🧠</div>
+          <span>Não sei o que fazer nem por onde começar</span>
+        </button>
+        <button class="opt" onclick="answer(4,'C')">
+          <div class="opt-ico">😔</div>
+          <span>Já tentei e perdi a esperança</span>
+        </button>
+        <button class="opt" onclick="answer(4,'D')">
+          <div class="opt-ico">🚀</div>
+          <span>Nada — só preciso do método certo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="s-loading">
+    <div class="card">
+      <div class="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">Analisando seu perfil...</div>
+        <div class="loading-sub">identificando o melhor caminho pra você</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT A: WhatsApp (iniciante) -->
+  <div class="screen" id="s-result-a">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Resultado</span>
+        <span class="progress-pct">100%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="card">
+      <span class="result-badge badge-green">seu resultado está pronto</span>
+      <div class="result-title">Você está no início — e isso é uma vantagem enorme</div>
+      <div class="tension-box">
+        Quem começa sem direção tenta tudo ao mesmo tempo, não vê resultado em nada e desiste. Você não precisa repetir esse erro.
+      </div>
+      <div class="result-card">
+        <div class="result-card-label">Próximo passo ideal para você</div>
+        <div class="result-card-value">Entrar no grupo exclusivo e aprender o método antes de qualquer pessoa</div>
+      </div>
+      <div class="result-desc">
+        Tenho um grupo privado onde compartilho tudo que estou construindo — erros, acertos e estratégias reais. Sem enrolação. Sem custo. Só para quem realmente quer começar do jeito certo.
+      </div>
+      <a class="btn-primary" href="https://chat.whatsapp.com/SEU_LINK_AQUI" target="_blank">
+        Quero entrar no grupo exclusivo →
+      </a>
+      <div class="divider">ou se preferir</div>
+      <a class="btn-secondary" href="https://kiwify.com.br/SEU_LINK_AFILIADO" target="_blank">
+        Ver o método completo direto
+      </a>
+    </div>
+  </div>
+
+  <!-- RESULT B: Produto direto (perfil avançado) -->
+  <div class="screen" id="s-result-b">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="progress-label">Resultado</span>
+        <span class="progress-pct">100%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="card">
+      <span class="result-badge badge-purple">você está pronto para agir</span>
+      <div class="result-title">Você já tem o perfil de quem gera resultado — falta só o método</div>
+      <div class="tension-box">
+        Pessoas com seu perfil que ficam esperando o momento perfeito perdem meses. O mercado digital não espera. Quem começa primeiro sai na frente.
+      </div>
+      <div class="result-card">
+        <div class="result-card-label">O que faz mais sentido para você agora</div>
+        <div class="result-card-value">Acesso direto ao método de tráfego orgânico + pago que está gerando resultado real</div>
+      </div>
+      <div class="result-desc">
+        Com base nas suas respostas, seu caminho mais rápido é começar pelo tráfego orgânico — sem investir em anúncio — e depois escalar com tráfego pago quando os primeiros resultados aparecerem.
+      </div>
+      <a class="btn-primary" href="https://kiwify.com.br/SEU_LINK_AFILIADO" target="_blank">
+        Quero começar agora →
+      </a>
+      <div class="divider">ou prefere ver mais antes?</div>
+      <a class="btn-secondary" href="https://chat.whatsapp.com/SEU_LINK_AQUI" target="_blank">
+        Entrar no grupo e entender melhor
+      </a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>@eu.luilima_ · Projeto X</p>
+  </div>
+
+</div>
+
+<script>
+  const answers = {};
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function answer(q, val) {
+    answers[q] = val;
+    if (q === 1) goTo('s-q2');
+    else if (q === 2) goTo('s-q3');
+    else if (q === 3) goTo('s-q4');
+    else if (q === 4) {
+      goTo('s-loading');
+      setTimeout(() => {
+        const score = calcScore();
+        goTo(score >= 6 ? 's-result-b' : 's-result-a');
+      }, 2200);
+    }
+  }
+
+  function calcScore() {
+    let s = 0;
+    const a = answers;
+    if (a[1] === 'B') s += 2;
+    if (a[1] === 'C') s += 3;
+    if (a[2] === 'B') s += 1;
+    if (a[2] === 'C') s += 3;
+    if (a[3] === 'B') s += 1;
+    if (a[3] === 'C') s += 2;
+    if (a[4] === 'C') s += 1;
+    if (a[4] === 'D') s += 3;
+    return s;
+  }
+</script>
+
+</body>
+</html>
